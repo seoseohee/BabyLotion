@@ -38,6 +38,15 @@ Baby Lotion lets the next person **make the mistakes in a game first**. The ment
 | 5 | **Mentor** | Steps in when someone is stuck, and signs off the final boss quest. |
 | 6 | **Newcomer** | Leaves one-line lessons, which feed the next handover. |
 
+### Architecture
+
+<img src="docs/architecture.png" width="880" alt="Notes go to the Baby Lotion skill in Claude, which reads and writes Notion through the Notion connector. The quest map block uses the same Notion databases. Lessons from Notion feed the next handover. The web app offers the same screens as a Claude artifact.">
+
+- **Notion holds everything.** Claude and the quest map read and write the same databases, so a newcomer can start in chat and carry on in the map.
+- **Code checks what has one answer.** Scenarios and ordering are graded in code. Open answers go to Claude or the mentor.
+- **The block gets only the access it needs.** It reads three databases, edits only the quest board, and only adds new lines to the lessons log.
+- **One rulebook.** The quest map and the web app share the same screens and game rules, in [`rules.ts`](blocks/handover-quest/src/rules.ts).
+
 ## Connect Notion
 
 Your handover lives in ordinary Notion pages and databases, so you can read, edit and share it like the rest of your workspace.
