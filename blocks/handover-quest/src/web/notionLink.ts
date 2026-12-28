@@ -33,15 +33,25 @@ function findRows(v: unknown, depth = 0): Record<string, unknown>[] {
   return []
 }
 
+/** 노션이 준 글에서 본문만 꺼낸다. 앞뒤의 주소, 속성, 아이콘 정보와 하위 페이지 표시는 자료가 아니므로 뺀다. */
+export function pageText(raw: string): string {
+  const from = raw.indexOf("<content>"), to = raw.lastIndexOf("</content>")
+  return (from >= 0 && to > from ? raw.slice(from + 9, to) : raw)
+    .replace(/<(page|database)\b[^>]*>[\s\S]*?<\/\1>/g, "").replace(/<br\s*\/?>/gi, "\n").replace(/<\/?[a-z][^>]*>/gi, "")
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&")
+    .replace(/[ \t]+/g, " ").replace(/\n\s*\n\s*\n/g, "\n\n").trim()
+}
+
 export async function searchNotion(mcp: Mcp, query: string): Promise<{ id: string; title: string }[]> {
   const r = await mcp.callTool(N, "notion-search", { query })
-  return findRows(body(r)).map(x => ({ id: String(x.url ?? x.id), title: String(x.title || L("제목 없는 페이지", "Untitled page")) })).slice(0, 12)
+  // DB를 읽으면 내용이 아니라 칸 정의가 오므로 페이지만 보여준다.
+  return findRows(body(r)).filter(x => x.type !== "database").map(x => ({ id: String(x.url ?? x.id), title: String(x.title || L("제목 없는 페이지", "Untitled page")) })).slice(0, 12)
 }
 export async function readNotion(mcp: Mcp, id: string): Promise<{ title: string; text: string }> {
   const v = body(await mcp.callTool(N, "notion-fetch", { id }))
   const o = (v && typeof v === "object" ? v : {}) as { title?: unknown; text?: unknown }
   const raw = typeof v === "string" ? v : typeof o.text === "string" ? o.text : ""
-  const text = raw.replace(/<\/?[a-z][^>]*>/gi, " ").replace(/[ \t]+/g, " ").replace(/\n\s*\n\s*\n/g, "\n\n").trim()
+  const text = pageText(raw)
   if (!text) throw { code: "tool_error", message: L("읽을 글이 없는 페이지예요", "This page has no text to read") }
   return { title: typeof o.title === "string" && o.title ? o.title : L("노션 페이지", "Notion page"), text }
 }

@@ -143,8 +143,8 @@ The [Korean README](README.ko.md) has the full guide: publishing the web app, da
 
 The hackathon entry is being rebuilt here into something teams can use every day.
 
-- **Works:** the whole loop from notes to sign-off with sample data, on the web and in Notion's block preview, on phone and desktop, in light and dark.
-- **Still to test:** quests written by Claude from real notes, the skill and the block in a live Notion workspace, and a real mentor and newcomer.
+- **Works:** the whole loop from notes to sign-off with sample data: on the web, in Notion's block preview, and with the skill's steps in a live Notion workspace.
+- **Still to test:** real handover notes, a mentor and a newcomer on separate accounts, and the block deployed to a live workspace.
 - **Next:** English for the skill and its Notion databases.
 
 Trying it with your own team? [Open an issue](https://github.com/seoseohee/BabyLotion/issues) and tell us where it got stuck.
