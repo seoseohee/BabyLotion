@@ -1,0 +1,37 @@
+{
+  "type": "worker",
+  "name": "노하우 로그",
+  "schema": {
+    "line": {
+      "name": "한 줄",
+      "type": "title"
+    },
+    "kind": {
+      "name": "종류",
+      "type": "select",
+      "options": [
+        {
+          "id": "o0",
+          "name": "배운 것"
+        },
+        {
+          "id": "o1",
+          "name": "바뀐 것"
+        },
+        {
+          "id": "o2",
+          "name": "선배에게 물어볼 것"
+        }
+      ]
+    },
+    "date": {
+      "name": "날짜",
+      "type": "date"
+    },
+    "who": {
+      "name": "남긴 사람",
+      "type": "rich_text"
+    }
+  },
+  "rows": []
+}

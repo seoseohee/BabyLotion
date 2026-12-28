@@ -1,0 +1,244 @@
+{
+  "type": "worker",
+  "name": "퀘스트 보드",
+  "schema": {
+    "title": {
+      "name": "퀘스트",
+      "type": "title"
+    },
+    "no": {
+      "name": "번호",
+      "type": "number"
+    },
+    "player": {
+      "name": "후임자",
+      "type": "rich_text"
+    },
+    "status": {
+      "name": "상태",
+      "type": "select",
+      "options": [
+        {
+          "id": "o0",
+          "name": "잠김"
+        },
+        {
+          "id": "o1",
+          "name": "도전 가능"
+        },
+        {
+          "id": "o2",
+          "name": "제출함"
+        },
+        {
+          "id": "o3",
+          "name": "다시 도전"
+        },
+        {
+          "id": "o4",
+          "name": "선배 도움"
+        },
+        {
+          "id": "o5",
+          "name": "승인 대기"
+        },
+        {
+          "id": "o6",
+          "name": "통과"
+        }
+      ]
+    },
+    "kind": {
+      "name": "유형",
+      "type": "select",
+      "options": [
+        {
+          "id": "o0",
+          "name": "상황 선택"
+        },
+        {
+          "id": "o1",
+          "name": "빈칸 채우기"
+        },
+        {
+          "id": "o2",
+          "name": "순서 맞추기"
+        },
+        {
+          "id": "o3",
+          "name": "실전"
+        },
+        {
+          "id": "o4",
+          "name": "보스"
+        }
+      ]
+    },
+    "when": {
+      "name": "시기",
+      "type": "select",
+      "options": [
+        {
+          "id": "o0",
+          "name": "첫 주"
+        },
+        {
+          "id": "o1",
+          "name": "첫 달"
+        },
+        {
+          "id": "o2",
+          "name": "시즌 업무"
+        }
+      ]
+    },
+    "mission": {
+      "name": "문제",
+      "type": "rich_text"
+    },
+    "choices": {
+      "name": "보기",
+      "type": "rich_text"
+    },
+    "myAnswer": {
+      "name": "내 답",
+      "type": "rich_text"
+    },
+    "tries": {
+      "name": "시도",
+      "type": "number"
+    },
+    "xp": {
+      "name": "보상 XP",
+      "type": "number"
+    },
+    "earned": {
+      "name": "획득 XP",
+      "type": "number"
+    },
+    "passedOn": {
+      "name": "통과일",
+      "type": "date"
+    },
+    "senior": {
+      "name": "선배",
+      "type": "people"
+    },
+    "note": {
+      "name": "선배 메모",
+      "type": "rich_text"
+    }
+  },
+  "rows": [
+    {
+      "id": "q-1",
+      "title": "예약했으니 끝난 걸까?",
+      "no": 1,
+      "player": "오태민",
+      "status": "도전 가능",
+      "kind": "빈칸 채우기",
+      "when": "첫 주",
+      "mission": "다음 주 모임을 위해 302호를 예약했어요. 그런데 작년에는 예약을 하고도 모임방이 자동으로 취소된 적이 있어요.\n취소되지 않으려면 이용 며칠 전에 확정 버튼을 한 번 더 눌러야 할까요?",
+      "choices": "",
+      "myAnswer": "",
+      "tries": 0,
+      "xp": 10,
+      "earned": 0,
+      "senior": [
+        {
+          "id": "ada-lovelace",
+          "table": "notion_user"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "q-2",
+      "title": "이 돈은 누구 회비일까?",
+      "no": 2,
+      "player": "오태민",
+      "status": "잠김",
+      "kind": "상황 선택",
+      "when": "첫 주",
+      "mission": "통장에 35,000원이 ‘달밤이’라는 이름으로 들어왔어요. 회원 명단에도, 신청서의 입금자명 칸에도 없는 이름이에요. 어떻게 할까요?",
+      "choices": "1. 회원 단체방에 입금한 사람을 찾는다고 올린다\n2. 명단에 없는 이름이니 미납으로 두고 기다린다\n3. 아직 안 낸 사람에게 한 명씩 개인 메시지로 묻는다\n4. 금액이 맞으니 납부자 수만 하나 늘려 둔다",
+      "myAnswer": "",
+      "tries": 0,
+      "xp": 20,
+      "earned": 0,
+      "senior": [
+        {
+          "id": "ada-lovelace",
+          "table": "notion_user"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "q-3",
+      "title": "책을 먼저 사도 될까?",
+      "no": 3,
+      "player": "오태민",
+      "status": "잠김",
+      "kind": "순서 맞추기",
+      "when": "첫 달",
+      "mission": "학교 지원금으로 이번 학기 책을 사려고 해요. 올바른 순서대로 눌러 보세요.",
+      "choices": "1. 책 사기\n2. 정산서 내기\n3. 승인 메일 받기\n4. 영수증 올리기\n5. 신청서 내기",
+      "myAnswer": "",
+      "tries": 0,
+      "xp": 20,
+      "earned": 0,
+      "senior": [
+        {
+          "id": "ada-lovelace",
+          "table": "notion_user"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "q-4",
+      "title": "회비 안내문 써 보기",
+      "no": 4,
+      "player": "오태민",
+      "status": "잠김",
+      "kind": "실전",
+      "when": "첫 주",
+      "mission": "다음 학기 회비 안내문 초안을 써 보세요. 단체방에는 보내지 말고 여기에 붙여 주세요. 개강일은 3월 2일로 가정해요.",
+      "choices": "",
+      "myAnswer": "",
+      "tries": 0,
+      "xp": 30,
+      "earned": 0,
+      "senior": [
+        {
+          "id": "ada-lovelace",
+          "table": "notion_user"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "id": "q-5",
+      "title": "첫 달을 통째로 맡아 보기",
+      "no": 5,
+      "player": "오태민",
+      "status": "잠김",
+      "kind": "보스",
+      "when": "첫 달",
+      "mission": "3월 2일에 개강해요. 첫 모임은 3월 19일이고, 그날 쓸 책은 학교 지원금으로 사고 싶어요.\n3월에 할 일을 날짜와 함께 계획으로 적어 주세요. 실제로 신청하거나 돈을 쓰지는 마세요.",
+      "choices": "",
+      "myAnswer": "",
+      "tries": 0,
+      "xp": 50,
+      "earned": 0,
+      "senior": [
+        {
+          "id": "ada-lovelace",
+          "table": "notion_user"
+        }
+      ],
+      "note": ""
+    }
+  ]
+}

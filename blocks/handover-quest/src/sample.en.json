@@ -1,0 +1,86 @@
+{
+  "quests": [
+    {
+      "no": 1, "kind": "빈칸 채우기", "when": "첫 주", "xp": 10,
+      "title": "Booked, so we’re done?",
+      "mission": "You booked Room 302 for next week’s meeting. But last year a booking was cancelled automatically, even though it had been made on time.\nHow many days before the meeting do you need to press Confirm to keep the room?",
+      "choices": [],
+      "answer": "3 days / three days / 3 days before / three days before / 3 / three",
+      "criteria": [],
+      "hints": ["Look at “Booking the room” in the manual.", "The day before is already too late.", "It’s a little less than half a week."],
+      "explain": "On the Student Support site, booking and confirming are separate steps. A booking alone gets cancelled, and in May the club had to move to a café at the last minute.",
+      "source": "Group chat, May 11, 2026"
+    },
+    {
+      "no": 2, "kind": "상황 선택", "when": "첫 주", "xp": 20,
+      "title": "Whose payment is this?",
+      "mission": "A ₩35,000 transfer came in under the name “Moonlight”. It isn’t on the member list or in the payer name column of the sign-up form. What do you do?",
+      "choices": [
+        "Post in the member group chat asking who sent it",
+        "Leave it as unpaid, since the name isn’t on the list",
+        "Message each person who hasn’t paid yet, one by one",
+        "Just add one to the paid count, since the amount is right"
+      ],
+      "answer": "Message each person who hasn’t paid yet, one by one",
+      "criteria": [],
+      "hints": ["See step 3 of “Membership dues” in the manual.", "You already have a list that narrows down who it could be.", "If you ask where everyone can see, who might feel awkward?"],
+      "explain": "Asking in the group chat reveals who hasn’t paid yet. Only those people could have sent it, so asking them quietly is faster and kinder.",
+      "source": "Interview with the mentor"
+    },
+    {
+      "no": 3, "kind": "순서 맞추기", "when": "첫 달", "xp": 20,
+      "title": "Can we buy the books first?",
+      "mission": "You want to buy this semester’s books with the school grant. Tap the steps in the right order.",
+      "choices": ["Buy the books", "Submit the expense report", "Get the approval email", "Upload the receipts", "Submit the application"],
+      "answer": "Submit the application → Get the approval email → Buy the books → Upload the receipts → Submit the expense report",
+      "criteria": [],
+      "hints": ["Look at “School grant” in the manual.", "There’s one thing you must check before spending any money.", "What happens to money spent before the school says yes?"],
+      "explain": "Money spent before approval is never paid back. That’s why the approval email always comes before any spending.",
+      "source": "Half-finished notes"
+    },
+    {
+      "no": 4, "kind": "실전", "when": "첫 주", "xp": 30,
+      "title": "Write the dues notice",
+      "mission": "Draft next semester’s dues notice. Don’t post it in the group chat; paste it here. Assume classes start on Tuesday, March 2.",
+      "choices": [],
+      "answer": "",
+      "criteria": ["The amount is given as ₩35,000", "The deadline is the Friday of the second week of classes, written as a date", "It asks people to pay under the same name they used on the sign-up form"],
+      "hints": ["Use the last notice draft as a reference.", "What does it need so that nobody has to ask a follow-up question?", "Think back to the trouble “Moonlight” caused."],
+      "explain": "One line about the payer name saves a lot of time working out whose money it is later.",
+      "source": "Second-semester notice draft"
+    },
+    {
+      "no": 5, "kind": "보스", "when": "첫 달", "xp": 50,
+      "title": "Run the whole first month",
+      "mission": "Classes start on March 2. The first meeting is March 19, and you want to buy the books for it with the school grant.\nWrite a plan for March with dates. Don’t actually apply for anything or spend any money.",
+      "choices": [],
+      "answer": "",
+      "criteria": ["The grant application is within 3 weeks of the start of classes, and buying books comes after approval", "The room is confirmed by March 16", "There are dates for the dues deadline and for checking who hasn’t paid"],
+      "hints": ["The four quests before this one are all your ingredients.", "Count backwards from the deadlines.", "If approval comes late, what will you do about books for the first meeting?"],
+      "explain": "Tasks don’t arrive one at a time; they pile up in the same month. Once you can count backwards from a deadline, you can handle the other months too.",
+      "source": "Notes, group chat and notice combined"
+    }
+  ],
+  "manual": [
+    {
+      "title": "At a glance",
+      "body": "You collect dues, book the meeting room, and apply for and report on the school grant.\nThe most important deadline is the grant application. Once 3 weeks of the semester have passed, there’s no grant for that semester.",
+      "source": "Memo pad, half-finished notes"
+    },
+    {
+      "title": "Membership dues",
+      "body": "Dues are ₩35,000 per semester (as of September 2026). Collect them by the Friday of the second week of classes.\n1. Match bank deposits against the dues sheet.\n2. If a name doesn’t match, check the payer name column of the sign-up form.\n3. If it isn’t there either, message each person who hasn’t paid, one by one. Don’t post it in the group chat.",
+      "source": "Second-semester notice draft, interview with the mentor"
+    },
+    {
+      "title": "Booking the room",
+      "body": "Book Room 302 in the Student Center on the Student Support site.\nPress Confirm again 3 days before the meeting. If you don’t, the booking is cancelled automatically.",
+      "source": "Group chat, May 11, 2026"
+    },
+    {
+      "title": "School grant",
+      "body": "1. Submit the application.\n2. Get the approval email. Money spent before approval is not paid back.\n3. Buy the books. Only card slips and official cash receipts are accepted.\n4. Photograph the receipts right away and upload them to the Receipts folder on Drive.\n5. Submit the expense report.",
+      "source": "Group chat, June 2, 2026, half-finished notes"
+    }
+  ]
+}

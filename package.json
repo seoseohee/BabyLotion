@@ -1,0 +1,37 @@
+{
+  "name": "baby-lotion",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "cd blocks/handover-quest && vite --config vite.web.config.ts --open /web.html",
+    "check": "tsc --noEmit && tsc -p blocks/handover-quest/tsconfig.json --noEmit",
+    "test": "vitest run",
+    "web": "cd blocks/handover-quest && vite build --config vite.web.config.ts",
+    "preview": "npx @notionhq/custom-blocks-dev-shell",
+    "skill": "node scripts/pack-skill.mjs",
+    "build": "tsc"
+  },
+  "engines": {
+    "node": ">=22.23.4",
+    "npm": ">=10.9.9"
+  },
+  "devDependencies": {
+    "@notionhq/custom-blocks": "^0.10.3",
+    "@notionhq/custom-blocks-dev-shell": "^0.8.0",
+    "@types/node": "^26.6.5",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.2",
+    "fflate": "^0.8.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.4",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@notionhq/workers": ">=0.0.0"
+  }
+}
