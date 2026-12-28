@@ -37,12 +37,14 @@ For example, Claude notices that *"dues are written as both 30,000 and 35,000"* 
 
 <img src="docs/architecture.png" width="880" alt="Notes go to the Baby Lotion skill in Claude, which reads and writes Notion through the Notion connector. The quest map block uses the same Notion databases. Lessons from Notion feed the next handover. The web app offers the same screens as a Claude artifact.">
 
-- **Notion holds everything.** Claude and the quest map read and write the same databases, so a newcomer can start in chat and carry on in the map.
+- <img src="https://cdn.simpleicons.org/notion/000/fff" width="16" alt=""> **Notion holds everything.** Claude and the quest map read and write the same databases, so a newcomer can start in chat and carry on in the map.
 - **Code checks what has one answer.** Scenarios and ordering are graded in code. Open answers go to Claude or the mentor.
 - **The block gets only the access it needs.** It reads three databases, edits only the quest board, and only adds new lines to the lessons log.
 - **One rulebook.** The quest map and the web app share the same screens and game rules, in [`rules.ts`](blocks/handover-quest/src/rules.ts).
 
-## Connect Notion
+<a id="connect-notion"></a>
+
+## <img src="https://cdn.simpleicons.org/notion/000/fff" width="26" alt=""> Connect Notion
 
 Three steps, no code. You need a Claude account and a Notion workspace.
 
@@ -70,7 +72,7 @@ Three steps, no code. You need a Claude account and a Notion workspace.
 
 </details>
 
-### What You Get
+### What You Get in Notion <img src="https://cdn.simpleicons.org/notion/000/fff" width="20" alt="">
 
 Your handover lives in ordinary Notion pages and databases, so you can read, edit and share it like the rest of your workspace. The skill only adds new pages. It is told never to change, move or delete your originals.
 
@@ -101,7 +103,7 @@ Open the address that the last command prints, connect the three databases under
 
 <br>
 
-| | Claude skill | Notion custom block | Web app |
+| | Claude skill | <img src="https://cdn.simpleicons.org/notion/000/fff" width="16" alt=""> Notion custom block | Web app |
 |---|---|---|---|
 | Where you play | Claude chat and Notion | Inside a Notion page | A shared Claude artifact |
 | Makes quests from notes | Yes | No, it plays the ones the skill made | Yes, with **Import from Notion** |
@@ -183,5 +185,5 @@ Trying it with your own team? [Open an issue](https://github.com/seoseohee/BabyL
 ---
 
 <div align="center">
-<sub>Made by team Baby Lotion. All sample material is fictional. This is an independent project, not an official Notion product.</sub>
+<sub>Made by team Baby Lotion. All sample material is fictional. This is an independent project, not made or endorsed by Notion.<br>Notion and the Notion logo are trademarks of Notion Labs, Inc.</sub>
 </div>

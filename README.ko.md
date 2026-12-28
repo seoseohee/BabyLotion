@@ -11,7 +11,7 @@ Notion AI Hackathon Seoul(2026-11-21) 1위 작품을 실제로 쓸 수 있게 �
 | **진행이 보드에 쌓이고** | **선배가 확인합니다** |
 | ![퀘스트 보드](docs/board.png) | ![선배 확인 화면](docs/senior.png) |
 
-## 노션 연결하기
+## <img src="https://cdn.simpleicons.org/notion/000/fff" width="26" alt=""> 노션 연결하기
 
 코드 없이 세 단계면 됩니다. Claude 계정과 노션 워크스페이스가 필요합니다.
 
@@ -64,7 +64,7 @@ npm run dev
 
 ![자료가 Claude의 Baby Lotion 스킬로 들어가고, 스킬과 퀘스트 지도가 같은 노션 데이터베이스를 읽고 씁니다. 노하우 로그는 다음 인수인계의 자료가 됩니다.](docs/architecture.ko.png)
 
-- **모든 기록은 노션에 있습니다.** Claude와 퀘스트 지도가 같은 DB를 읽고 쓰므로, 대화로 풀다가 지도에서 이어 풀 수 있습니다.
+- <img src="https://cdn.simpleicons.org/notion/000/fff" width="16" alt=""> **모든 기록은 노션에 있습니다.** Claude와 퀘스트 지도가 같은 DB를 읽고 쓰므로, 대화로 풀다가 지도에서 이어 풀 수 있습니다.
 - **답이 하나인 문제는 코드가 채점합니다.** 글로 쓴 답은 Claude나 선배가 봅니다.
 - **블록에는 필요한 권한만 줍니다.** DB 세 개를 읽고, 고치는 것은 퀘스트 보드만, 노하우 로그에는 새 줄만 추가합니다.
 
@@ -260,3 +260,7 @@ README에서 바로 내려받는 파일은 `skill/baby-lotion.zip`입니다. `sk
 5. PR을 올립니다. 화면이 바뀌었으면 스크린샷을 붙입니다.
 
 **실제 인수인계 자료, 비밀번호, `.env`는 커밋하지 마세요.** 시험에는 `data/sample-material.md`나 영어판 `sample-material.en.md`를 쓰세요. 이 저장소의 샘플은 모두 지어낸 내용입니다.
+
+---
+
+<sub>노션이 만들거나 보증한 제품이 아닌 독립 프로젝트입니다. Notion과 Notion 로고는 Notion Labs, Inc.의 상표입니다.</sub>
