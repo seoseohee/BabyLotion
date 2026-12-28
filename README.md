@@ -44,24 +44,44 @@ For example, Claude notices that *"dues are written as both 30,000 and 35,000"* 
 
 ## Connect Notion
 
-Your handover lives in ordinary Notion pages and databases, so you can read, edit and share it like the rest of your workspace.
+Three steps, no code. You need a Claude account and a Notion workspace.
+
+<p>
+<a href="https://claude.ai/plugins"><img src="https://img.shields.io/badge/Connect_Notion-191918?style=for-the-badge&logo=notion&logoColor=white" alt="Connect Notion"></a>
+&nbsp;
+<a href="https://github.com/seoseohee/BabyLotion/raw/main/skill/baby-lotion.zip"><img src="https://img.shields.io/badge/Download_Baby_Lotion-1F76D0?style=for-the-badge" alt="Download Baby Lotion"></a>
+</p>
+
+<img src="docs/connect-notion.gif" width="880" alt="Step 1: search for Notion on the plugins page and press Connect. Step 2: press Add, then Upload plugin, and pick baby-lotion.zip. Step 3: paste your Notion page link in a new chat and answer a few questions.">
+
+1. **Connect Notion.** Open [claude.ai/plugins](https://claude.ai/plugins), search for **Notion** and press **Connect**. Notion asks which workspace to use.
+2. **Add Baby Lotion.** [Download the file](https://github.com/seoseohee/BabyLotion/raw/main/skill/baby-lotion.zip). On the same page, press **Add**, then **Upload plugin**, and pick it.
+3. **Paste your notes.** In a new chat, say **"Make a handover from this Notion page"** with the link. Answer a few questions, and your quests appear in Notion.
+
+**Then hand it over.** In Notion, open the new hub, press **Share** and invite the newcomer with edit access. They can play in Notion, or connect Claude the same way and say **"Next quest"**.
+
+<details>
+<summary><b>Something not working?</b></summary>
+
+- **No Plugins in the sidebar?** Some accounts still show **Customize**. Notion is under **Connectors** there, and the file goes under **Skills**.
+- **Claude doesn't use the skill?** In **Settings > Capabilities**, turn on code execution and file creation.
+- **Claude can't see Notion?** In the chat, press **+** and check that Notion is switched on.
+- **On a Team or Enterprise plan?** An owner may need to allow Notion and uploaded skills first.
+
+</details>
+
+### What You Get
+
+Your handover lives in ordinary Notion pages and databases, so you can read, edit and share it like the rest of your workspace. The skill only adds new pages. It is told never to change, move or delete your originals.
 
 <img src="docs/notion-hub.png" width="880" alt="A Notion hub page with a manual, a mentor page, a quest board grouped by status and a lessons log">
 
-<sub>What you get, shown in English. For now the Claude skill writes the hub in Korean.</sub>
+<sub>Shown in English. For now the Claude skill writes the hub in Korean.</sub>
 
-### Start with the Claude skill
+<details>
+<summary><b>Add the animated quest map to a Notion page</b> (Business and Enterprise plans)</summary>
 
-You need a Claude account and a Notion workspace.
-
-1. In Claude, open the connector settings and **connect Notion**.
-2. Run `npm install` and `npm run skill`, then upload `skill/baby-lotion.skill` in Claude's skill settings.
-3. Say **"Make a handover from this Notion page"** and paste the link.
-4. Share the new hub with the newcomer. They say **"Next quest"** to begin.
-
-The skill only adds new pages. It is told never to change, move or delete your originals.
-
-### Add the game map to a page
+<br>
 
 This is the animated map in the film. It is a [Notion custom block](https://www.notion.com/help/custom-blocks), currently in beta, and needs a Business or Enterprise plan with Workers turned on.
 
@@ -74,7 +94,12 @@ ntn workers customblocks make --key handoverQuest
 
 Open the address that the last command prints, connect the three databases under **data access**, and you're ready. On any other page, type `/custom` and pick the block.
 
-### Which one should I use?
+</details>
+
+<details>
+<summary><b>Compare the skill, the quest map and the web app</b></summary>
+
+<br>
 
 | | Claude skill | Notion custom block | Web app |
 |---|---|---|---|
@@ -82,6 +107,8 @@ Open the address that the last command prints, connect the three databases under
 | Makes quests from notes | Yes | No, it plays the ones the skill made | Yes, with **Import from Notion** |
 | Saves to | Notion databases | Notion databases | The artifact, with export to Notion |
 | You need | Claude and the Notion connector | Business or Enterprise plan | A Claude account |
+
+</details>
 
 ## Try It in a Minute
 
@@ -128,7 +155,7 @@ Quests open one at a time, the boss opens when all others are passed, and every 
 | `npm run preview` | Notion block in Notion's preview tool |
 | `npm test`, `npm run check` | Tests and type check |
 | `npm run web` | Bundle the web app into one HTML file |
-| `npm run skill` | Pack the Claude skill |
+| `npm run skill` | Pack the Claude skill into `skill/baby-lotion.zip` |
 
 ```text
 ├── blocks/handover-quest/   # game screens, shared by the web app and the Notion block

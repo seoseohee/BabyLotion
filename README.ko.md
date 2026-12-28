@@ -11,6 +11,18 @@ Notion AI Hackathon Seoul(2026-11-21) 1위 작품을 실제로 쓸 수 있게 �
 | **진행이 보드에 쌓이고** | **선배가 확인합니다** |
 | ![퀘스트 보드](docs/board.png) | ![선배 확인 화면](docs/senior.png) |
 
+## 노션 연결하기
+
+코드 없이 세 단계면 됩니다. Claude 계정과 노션 워크스페이스가 필요합니다.
+
+![1단계 노션 연결하기, 2단계 Baby Lotion 넣기, 3단계 자료 링크 붙여 넣기](docs/connect-notion.ko.gif)
+
+1. **노션 연결하기**: [claude.ai/plugins](https://claude.ai/plugins)에서 **Notion**을 찾아 **Connect**를 누르고 워크스페이스를 고릅니다.
+2. **Baby Lotion 넣기**: [파일을 내려받고](https://github.com/seoseohee/BabyLotion/raw/main/skill/baby-lotion.zip), 같은 화면에서 **Add**, **Upload plugin**을 차례로 눌러 올립니다.
+3. **자료 링크 붙여 넣기**: 새 대화에서 "이 노션 페이지로 인수인계 만들어줘"라고 쓰고 링크를 붙입니다. 몇 가지 질문에 답하면 노션에 퀘스트가 생깁니다.
+
+만든 뒤에는 노션에서 허브를 열어 후임자를 **편집 가능**으로 초대하세요. 사이드바에 Plugins 대신 Customize가 보이면 노션은 Connectors에서, 파일은 Skills에서 넣습니다. 스킬이 돌지 않으면 Settings > Capabilities에서 코드 실행이 켜져 있는지 보세요.
+
 ## 바로 실행하기
 
 Node.js 22.23.4 이상, npm 10.9.9 이상이 필요합니다.
@@ -44,7 +56,7 @@ npm run dev
 | `npm run check` | 타입 검사 |
 | `npm test` | 게임 규칙과 자료 정리 코드 시험 |
 | `npm run web` | 웹 앱을 HTML 파일 하나로 묶기 |
-| `npm run skill` | Claude 스킬을 `.skill` 파일로 묶기 |
+| `npm run skill` | Claude 스킬을 `skill/baby-lotion.zip`으로 묶기 |
 
 ## 작동 구조
 
@@ -209,7 +221,7 @@ ntn workers customblocks make --key handoverQuest
 
 ### Claude 스킬
 
-`npm run skill`로 만든 `skill/baby-lotion.skill`을 Claude의 스킬 설정에서 올립니다. 노션 커넥터를 연결한 뒤 대화에서 인수인계를 도와 달라고 하면 됩니다.
+README에서 바로 내려받는 파일은 `skill/baby-lotion.zip`입니다. `skill/baby-lotion/`을 고쳤다면 `npm run skill`을 돌리고 ZIP도 함께 커밋하세요. 둘이 어긋나면 `npm test`가 알려 줍니다.
 
 ## 만들 때 주의할 점
 
