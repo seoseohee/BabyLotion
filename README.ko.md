@@ -48,7 +48,7 @@ npm run dev
 
 ## 작동 구조
 
-![선배가 어수선한 자료를 넣으면 Claude가 몇 가지를 묻고 매뉴얼과 퀘스트를 씁니다. 노션 속 Baby Lotion이 후임자에게 퀘스트와 힌트를 주고 답을 받습니다. 마지막 퀘스트는 선배가 승인합니다.](docs/how-it-works.ko.png)
+![선배가 어수선한 자료를 넣으면 Claude가 몇 가지를 묻고 매뉴얼과 퀘스트를 씁니다. 노션 속 Baby Lotion이 후임자에게 퀘스트와 힌트를 주고 답을 받습니다. 마지막 퀘스트는 선배가 승인합니다.](docs/how-it-works.ko.gif)
 
 ![자료가 Claude의 Baby Lotion 스킬로 들어가고, 스킬과 퀘스트 지도가 같은 노션 데이터베이스를 읽고 씁니다. 노하우 로그는 다음 인수인계의 자료가 됩니다.](docs/architecture.ko.png)
 
