@@ -38,3 +38,15 @@ export interface PlayDoc { hid: string; pid: string; name: string; states: Recor
 export interface LogDoc { id: string; hid: string; line: string; who: string; date: string }
 export interface Source { id: string; name: string; text: string; hidden: number }
 export interface Gap { q: string; why: string }
+/** 정리한 업무 한 줄이 어떻게 나왔는지. 저장되는 값이라 한국어로 둔다. */
+export type TaskState = "그대로" | "합침" | "선배 답 반영" | "최근 자료 기준" | "확인 필요"
+export interface Task {
+  task: string
+  body: string
+  source: string
+  state: TaskState
+  /** 고르지 않은 내용. 최근 자료를 따랐거나 어느 쪽인지 모를 때 함께 보여준다. */
+  other: string
+}
+/** 흩어진 자료를 업무별로 정리한 것. 선배가 확인한 뒤에 퀘스트를 쓴다. */
+export interface Organized { sources: { name: string; date: string }[]; tasks: Task[]; unsorted: string[]; removed: string[] }

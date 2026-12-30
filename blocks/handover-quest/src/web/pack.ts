@@ -1,10 +1,11 @@
 // Claude가 만든 결과를 화면에 쓰기 전에 다듬고 확인한다.
 import { L } from "../i18n"
 import { norm, splitOrder, type Kind } from "../rules"
-import type { HQuest, Pack, Section } from "./types"
+import type { HQuest, Organized, Pack, Section, TaskState } from "./types"
 
 const KINDS: Kind[] = ["상황 선택", "빈칸 채우기", "순서 맞추기", "실전", "보스"]
 const WHEN = ["첫 주", "첫 달", "시즌 업무"]
+const STATES: TaskState[] = ["그대로", "합침", "선배 답 반영", "최근 자료 기준", "확인 필요"]
 const XP: Record<Kind, number> = { "상황 선택": 20, "빈칸 채우기": 20, "순서 맞추기": 20, 실전: 30, 보스: 50 }
 
 const SECRETS: [ko: string, en: string, rx: RegExp][] = [
@@ -87,6 +88,20 @@ export function tidyQuest(raw: unknown, rnd?: () => number): HQuest | null {
   }
   q.hints = q.hints.filter(h => !leaks(h, q))
   return q
+}
+
+/** 정리한 표를 다듬는다. 모르는 상태는 확인 필요로 보아, 근거 없이 정답이 되지 않게 한다. */
+export function tidyOrganized(raw: unknown): Organized {
+  const r = obj(raw)
+  const rows = (v: unknown) => (Array.isArray(v) ? v.map(obj) : [])
+  return {
+    sources: rows(r.sources).map(s => ({ name: str(s.name, 120), date: str(s.date, 60) })).filter(s => s.name).slice(0, 40),
+    tasks: rows(r.tasks)
+      .map(t => ({ task: str(t.task, 80), body: str(t.body, 3000), source: str(t.source, 300), state: STATES.find(s => s === t.state) ?? "확인 필요", other: str(t.other, 1000) }))
+      .filter(t => t.task && t.body).slice(0, 30),
+    unsorted: list(r.unsorted, 20),
+    removed: list(r.removed, 10),
+  }
 }
 
 /** 번호와 보스 위치를 맞춘다. 화면에서 고친 뒤에도 쓴다. */

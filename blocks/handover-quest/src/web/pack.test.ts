@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { norm } from "../rules"
 import en from "../sample.en.json"
 import ko from "../sample.json"
-import { answerIn, arrange, fitTranslation, hideSecrets, tidyPack, tidyQuest } from "./pack"
+import { answerIn, arrange, fitTranslation, hideSecrets, tidyOrganized, tidyPack, tidyQuest } from "./pack"
 import type { HQuest, Pack } from "./types"
 
 describe("가리기", () => {
@@ -25,6 +25,17 @@ describe("다듬기", () => {
   it("순서 문제는 정답 순서 그대로 내지 않는다", () => { for (let i = 0; i < 200; i++) { const q = tidyQuest({ ...base, kind: "순서 맞추기", steps: ["가", "나", "다"] })!; expect(q.choices.join(" → ")).not.toBe(q.answer) } })
   it("보스는 하나만, 맨 뒤에 둔다", () => { const b = tidyQuest({ ...base, kind: "보스", criteria: ["가"] })!, a = tidyQuest({ ...base, kind: "실전", criteria: ["가"] })!; expect(arrange([b, a, b, a]).map(q => [q.no, q.kind])).toEqual([[1, "실전"], [2, "실전"], [3, "보스"]]) })
   it("엉뚱한 결과가 와도 멈추지 않는다", () => { for (const x of [null, 3, "x", [], { quests: [null, 1, {}], manual: "x" }]) expect(tidyPack(x, "총무").quests).toEqual([]) })
+})
+
+describe("자료 정리", () => {
+  const row = { task: "회비", body: "25,000원", source: "9월 공지", state: "최근 자료 기준", other: "20,000원 (3월 메모)" }
+  it("고르지 않은 내용을 함께 남긴다", () => expect(tidyOrganized({ tasks: [row] }).tasks).toEqual([row]))
+  it("모르는 상태는 확인 필요로 본다", () => { for (const state of ["확실함", undefined, 3]) expect(tidyOrganized({ tasks: [{ ...row, state }] }).tasks[0]!.state).toBe("확인 필요") })
+  it("비밀번호와 번호는 정리한 표에도 남지 않는다", () => {
+    const s = JSON.stringify(tidyOrganized({ tasks: [{ ...row, body: "비번 chalkak77!", other: "010-1234-5678" }], unsorted: ["비번 chalkak77!"], removed: ["010-1234-5678"] }))
+    expect(s).not.toMatch(/chalkak77|5678/)
+  })
+  it("엉뚱한 결과가 와도 멈추지 않는다", () => { for (const x of [null, 3, [], { tasks: "x" }, { tasks: [null, {}], sources: [1] }]) expect(tidyOrganized(x)).toEqual({ sources: [], tasks: [], unsorted: [], removed: [] }) })
 })
 
 describe("영어와 번역", () => {

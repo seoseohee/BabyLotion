@@ -1,19 +1,19 @@
 import { useEffect, useRef, useState } from "react"
 import { Notice } from "../App"
-import { Ico, KindTag, onEnter } from "../bits"
+import { Ico, KindTag, onEnter, Tag } from "../bits"
 import { count, kindName, L, lang, type Lang } from "../i18n"
 import { localToday, type Kind } from "../rules"
-import { AiError, findGaps, MAX_CHARS, writePack } from "./ai"
+import { AiError, findGaps, MAX_CHARS, organize, writePack } from "./ai"
 import { newId, type Data } from "./data"
 import { ACCEPT, readFile } from "./files"
 import { notionError, readNotion, searchNotion } from "./notionLink"
 import { arrange, hideSecrets, warnings } from "./pack"
-import type { Gap, Handover, HQuest, Pack, Source } from "./types"
+import type { Gap, Handover, HQuest, Organized, Pack, Source, Task, TaskState } from "./types"
 import sampleKo from "../../../../data/sample-material.md?raw"
 import sampleEn from "../../../../data/sample-material.en.md?raw"
 
 export interface Draft {
-  step: "input" | "ask" | "review"
+  step: "input" | "ask" | "tidy" | "review"
   text: string
   sources: Source[]
   role: string
@@ -21,16 +21,17 @@ export interface Draft {
   approval: "선배" | "자동"
   gaps: Gap[]
   answers: string[]
+  organized: Organized | null
   pack: Pack | null
   /** 퀘스트를 만든 언어 */
   lang?: Lang
 }
-export const EMPTY: Draft = { step: "input", text: "", sources: [], role: "", senior: "", approval: "선배", gaps: [], answers: [], pack: null }
+export const EMPTY: Draft = { step: "input", text: "", sources: [], role: "", senior: "", approval: "선배", gaps: [], answers: [], organized: null, pack: null }
 const size = (n: number) => L(n >= 10000 ? `${(n / 10000).toFixed(1)}만 자` : `${n.toLocaleString("ko-KR")}자`, count(n, "character"))
 
 /** 첫 화면의 입력 칸부터 시작 직전 검토까지. */
 export function Create({ data, draft, setDraft, onDone }: { data: Data; draft: Draft; setDraft(f: (d: Draft) => Draft): void; onDone(id: string): void }) {
-  const [busy, setBusy] = useState<"" | "gaps" | "pack" | "save">("")
+  const [busy, setBusy] = useState<"" | "gaps" | "tidy" | "pack" | "save">("")
   const [error, setError] = useState<string | null>(null)
   const [titles, setTitles] = useState<string[]>([])
   const ctl = useRef<AbortController | null>(null)
@@ -43,9 +44,9 @@ export function Create({ data, draft, setDraft, onDone }: { data: Data; draft: D
   const hidden = typed.hidden + draft.sources.reduce((n, s) => n + s.hidden, 0)
   const material = all.slice(0, MAX_CHARS)
 
-  useEffect(() => { if (draft.step !== "input" || busy) top.current?.scrollIntoView({ block: "start" }) }, [draft.step, busy === "pack"])
+  useEffect(() => { if (draft.step !== "input" || busy) top.current?.scrollIntoView({ block: "start" }) }, [draft.step, busy === "pack", busy === "tidy"])
 
-  async function run(kind: "gaps" | "pack", job: (signal: AbortSignal) => Promise<void>) {
+  async function run(kind: "gaps" | "tidy" | "pack", job: (signal: AbortSignal) => Promise<void>) {
     ctl.current = new AbortController()
     setBusy(kind)
     setError(null)
@@ -58,11 +59,16 @@ export function Create({ data, draft, setDraft, onDone }: { data: Data; draft: D
     const r = await findGaps(ai, material, signal)
     set({ step: "ask", role: draft.role || r.role, gaps: r.gaps, answers: r.gaps.map(() => "") })
   })
-  const toPack = () => ai && run("pack", async signal => {
+  const answers = draft.gaps.map((g, i) => ({ q: g.q, a: hideSecrets(draft.answers[i] ?? "").text }))
+  const toTidy = () => ai && run("tidy", async signal => {
+    setTitles([])
+    set({ step: "tidy", organized: await organize(ai, { material, answers, today: localToday() }, signal, setTitles) })
+  })
+  const toPack = () => ai && draft.organized && run("pack", async signal => {
     setTitles([])
     const made = lang()
-    const answers = draft.gaps.map((g, i) => ({ q: g.q, a: hideSecrets(draft.answers[i] ?? "").text }))
-    const pack = await writePack(ai, { material, role: draft.role, answers, today: localToday() }, signal, setTitles)
+    const organized = { ...draft.organized!, tasks: draft.organized!.tasks.filter(t => t.body.trim()).map(t => ({ ...t, body: hideSecrets(t.body).text, other: t.state === "선배 답 반영" ? "" : t.other })) }
+    const pack = await writePack(ai, { material, role: draft.role, answers, organized, today: localToday() }, signal, setTitles)
     if (pack.quests.length < 3) throw new AiError(L("자료가 짧아서 퀘스트를 충분히 만들지 못했어요. 자료를 더 넣거나 앞의 질문에 답해 주세요.", "There wasn’t enough material to make a full set of quests. Add more, or answer the questions in the previous step."))
     set({ step: "review", pack, lang: made })
   })
@@ -79,19 +85,20 @@ export function Create({ data, draft, setDraft, onDone }: { data: Data; draft: D
   }
 
   if (busy === "gaps") return <div ref={top}><Working title={L("자료를 읽고 있어요", "Reading your material")} body={L("후임자가 막힐 만한 빈틈을 찾는 중이에요. 보통 1분 안에 끝나요.", "Looking for gaps where a newcomer would get stuck. Usually takes under a minute.")} onStop={() => ctl.current?.abort()} /></div>
+  if (busy === "tidy") return <div ref={top}><Working title={L("흩어진 자료를 정리하고 있어요", "Organizing your material")} body={L("같은 업무끼리 묶고, 서로 다른 내용을 찾는 중이에요. 1분쯤 걸려요.", "Grouping notes by task and looking for ones that disagree. Takes about a minute.")} lines={titles} onStop={() => ctl.current?.abort()} /></div>
   if (busy === "pack") return <div ref={top}><Working title={L("매뉴얼과 퀘스트를 쓰고 있어요", "Writing the manual and quests")} body={L("1~2분 걸려요. 이 화면을 열어 두세요.", "This takes 1–2 minutes. Keep this page open.")} lines={titles} onStop={() => ctl.current?.abort()} /></div>
   return (
     <div ref={top}>
       {draft.step !== "input" && (
         <ol className="steps">
-          {(["ask", "review"] as const).map((s, i) => <li key={s} aria-current={draft.step === s ? "step" : undefined}>{[L("빈틈 채우기", "Fill the gaps"), L("확인하고 시작", "Review and start")][i]}</li>)}
+          {(["ask", "tidy", "review"] as const).map((s, i) => <li key={s} aria-current={draft.step === s ? "step" : undefined}>{[L("빈틈 채우기", "Fill the gaps"), L("정리 확인", "Check the notes"), L("확인하고 시작", "Review and start")][i]}</li>)}
         </ol>
       )}
       {draft.step === "input" && <Input data={data} draft={draft} set={set} length={all.length} hidden={hidden} onNext={toAsk} />}
       {draft.step === "ask" && (
         <section className="ask">
           <h2>{draft.gaps.length ? L("이것만 알려 주세요", "Just a few questions") : L("마지막으로 확인할게요", "One last check")}</h2>
-          <p className="lead">{draft.gaps.length ? L("자료에 없어서 후임자가 막힐 만한 것들이에요. 기억나는 만큼만 적고, 모르면 비워 두세요. 비운 질문은 ‘아직 모르는 것’으로 남겨 둘게요.", "These aren’t in your material, and a newcomer would likely get stuck on them. Write what you remember and leave the rest blank. Blank ones are kept under “Still unknown”.") : L("자료가 충분해서 더 물을 것이 없어요.", "Your material covers everything, so there’s nothing more to ask.")}</p>
+          <p className="lead">{draft.gaps.length ? L("자료에 없어서 후임자가 막힐 만한 것들이에요. 기억나는 만큼만 적고, 모르면 비워 두세요. 비운 질문은 ‘아직 모르는 것’으로 남기고, 자료끼리 다른 내용은 더 최근 자료를 따를게요.", "These aren’t in your material, and a newcomer would likely get stuck on them. Write what you remember and leave the rest blank. Blank ones are kept under “Still unknown”, and where your notes disagree, the more recent one is used.") : L("자료가 충분해서 더 물을 것이 없어요.", "Your material covers everything, so there’s nothing more to ask.")}</p>
           {draft.gaps.map((g, i) => (
             <label className="field" key={g.q}><b>{g.q}</b>{g.why && <small>{g.why}</small>}
               <textarea id={`gap-${i}`} rows={2} maxLength={1500} value={draft.answers[i] ?? ""} onChange={e => { const v = e.target.value; setDraft(d => ({ ...d, answers: d.answers.map((x, j) => (j === i ? v : x)) })) }} />
@@ -105,7 +112,18 @@ export function Create({ data, draft, setDraft, onDone }: { data: Data; draft: D
             <label><input type="radio" id="ap-1" name="ap" checked={draft.approval === "선배"} onChange={() => set({ approval: "선배" })} /><span>{L("네, 막히면 알려 주고 마지막 퀘스트도 확인할게요", "Yes, I’ll help when they’re stuck and check the final quest")}</span></label>
             <label><input type="radio" id="ap-2" name="ap" checked={draft.approval === "자동"} onChange={() => set({ approval: "자동" })} /><span>{L("아니요, 혼자서도 끝낼 수 있게 해 주세요", "No, let them finish on their own")}</span></label>
           </fieldset>
-          <div className="actions"><button type="button" className="btn primary" disabled={!draft.role.trim()} onClick={toPack}><Ico n="spark" size={17} />{draft.gaps.length && !draft.answers.some(a => a.trim()) ? L("건너뛰고 바로 만들기", "Skip and create") : L("퀘스트 만들기", "Create quests")}</button><button type="button" className="btn" onClick={() => set({ step: "input" })}>{L("자료 고치기", "Edit material")}</button></div>
+          <div className="actions"><button type="button" className="btn primary" disabled={!draft.role.trim()} onClick={toTidy}><Ico n="spark" size={17} />{draft.gaps.length && !draft.answers.some(a => a.trim()) ? L("건너뛰고 자료 정리하기", "Skip and organize") : L("자료 정리하기", "Organize my notes")}</button><button type="button" className="btn" onClick={() => set({ step: "input" })}>{L("자료 고치기", "Edit material")}</button></div>
+        </section>
+      )}
+      {draft.step === "tidy" && draft.organized && (
+        <section>
+          <h2>{L("이렇게 정리했어요", "Here’s how I organized it")}</h2>
+          <p className="lead">{L("이 내용으로 매뉴얼과 퀘스트를 만들어요. 틀린 곳이 있으면 지금 고쳐 주세요.", "The manual and quests are built from this. Fix anything that’s wrong now.")}</p>
+          <Tidied value={draft.organized} onChange={organized => set({ organized })} cut={all.length > MAX_CHARS} hidden={hidden} />
+          <div className="actions sticky">
+            <button type="button" className="btn primary" disabled={!draft.organized.tasks.some(t => t.body.trim())} onClick={toPack}><Ico n="spark" size={17} />{L("맞아요, 퀘스트 만들기", "Looks right, create quests")}</button>
+            <button type="button" className="btn" onClick={() => set({ step: "ask" })}>{L("질문으로 돌아가기", "Back to questions")}</button>
+          </div>
         </section>
       )}
       {draft.step === "review" && draft.pack && (
@@ -115,11 +133,54 @@ export function Create({ data, draft, setDraft, onDone }: { data: Data; draft: D
           <Editor pack={draft.pack} onChange={pack => set({ pack })} />
           <div className="actions sticky">
             <button type="button" className="btn primary" disabled={busy === "save" || draft.pack.quests.some(q => warnings(q).length > 0)} onClick={finish}>{busy === "save" ? L("저장하는 중", "Saving") : L("저장하고 후임자 초대하기", "Save and invite a newcomer")}</button>
-            <button type="button" className="btn" onClick={() => set({ step: "ask" })}>{L("다시 만들기", "Start over")}</button>
+            <button type="button" className="btn" onClick={() => set({ step: draft.organized ? "tidy" : "ask" })}>{L("다시 만들기", "Start over")}</button>
           </div>
         </section>
       )}
       {error && <p className="callout red" role="alert">{error}</p>}
+    </div>
+  )
+}
+
+const STATE: Record<TaskState, { tone: "gray" | "blue" | "green" | "orange" | "red"; name: () => string }> = {
+  그대로: { tone: "gray", name: () => L("그대로", "As written") },
+  합침: { tone: "blue", name: () => L("합침", "Merged") },
+  "선배 답 반영": { tone: "green", name: () => L("선배 답 반영", "Your answer") },
+  "최근 자료 기준": { tone: "orange", name: () => L("최근 자료 기준", "Most recent note") },
+  "확인 필요": { tone: "red", name: () => L("확인 필요", "To be confirmed") },
+}
+
+/** 업무별로 정리한 표. 어긋났던 줄을 맨 위에 펼쳐 두고, 고친 줄은 선배의 답으로 본다. */
+function Tidied({ value, onChange, cut, hidden }: { value: Organized; onChange(o: Organized): void; cut: boolean; hidden: number }) {
+  const put = (i: number, p: Partial<Task>) => onChange({ ...value, tasks: value.tasks.map((t, j) => (j === i ? { ...t, ...p } : t)) })
+  const check = (s: TaskState) => s === "최근 자료 기준" || s === "확인 필요"
+  // 고치는 동안 줄이 자리를 옮기지 않게, 순서는 처음 한 번만 정한다.
+  const [order] = useState(() => value.tasks.map((t, i) => ({ i, first: check(t.state) })).sort((a, b) => Number(b.first) - Number(a.first)))
+  const extra: [string, string[]][] = [
+    [L("읽은 자료", "Sources read"), value.sources.map(s => (s.date ? `${s.name} (${s.date})` : s.name))],
+    [L("어디에 넣을지 모르겠는 것", "Couldn’t place"), value.unsorted],
+    [L("뺀 것", "Left out"), [...value.removed, ...(hidden ? [L(`비밀번호나 번호로 보여 가린 것 ${hidden}곳`, `${count(hidden, "item")} hidden as passwords or numbers`)] : [])]],
+  ]
+  return (
+    <div className="editor">
+      {cut && <p className="callout yellow">{L("자료가 길어서 뒷부분은 읽지 못했어요.", "The material was too long, so the end wasn’t read.")}</p>}
+      <h3 className="sec">{L(`업무 ${value.tasks.length}개`, count(value.tasks.length, "task"))}</h3>
+      {order.map(({ i, first }) => {
+        const t = value.tasks[i]!
+        return (
+          <Fold key={i} open={first}>
+            <summary><b>{t.task}</b><Tag tone={STATE[t.state].tone}>{STATE[t.state].name()}</Tag></summary>
+            <div className="inside">
+              {t.state === "확인 필요" && <p className="callout yellow">{L("어느 쪽이 맞는지 알 수 없었어요. 맞는 내용만 남겨 주세요. 그대로 두면 퀘스트로 내지 않아요.", "I couldn’t tell which is right. Keep only the correct one. If you leave it, no quest will use it.")}</p>}
+              {t.other && <p className="callout yellow">{L("고르지 않은 내용: ", "Not used: ")}{t.other}</p>}
+              <label className="field"><b>{L("정리한 내용", "Organized notes")}</b><textarea id={`t${i}`} rows={3} maxLength={3000} value={t.body} onChange={e => put(i, { body: e.target.value, state: "선배 답 반영" })} /></label>
+              {t.source && <p className="kv"><b>{L("근거", "Based on")}</b>{t.source}</p>}
+              {t.state === "최근 자료 기준" && <button type="button" className="btn quiet" onClick={() => put(i, { state: "선배 답 반영" })}><Ico n="check" />{L("이 내용이 맞아요", "This is right")}</button>}
+            </div>
+          </Fold>
+        )
+      })}
+      {extra.map(([title, items]) => items.length > 0 && <div key={title}><h3 className="sec">{title}</h3><ul className="ticks">{items.map((x, k) => <li key={k}><i />{x}</li>)}</ul></div>)}
     </div>
   )
 }

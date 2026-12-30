@@ -60,6 +60,19 @@ const pack = (sample: typeof ko, role: string, gap: string) => ({
 })
 const KO = pack(ko, "새벽독서회 총무", "회비 환불 규정이 아직 없어요")
 const EN = pack(en as typeof ko, "Dawn Book Club treasurer", "There’s no refund policy yet")
+/** 정리 부탁에는 예시 매뉴얼을 업무로 돌려준다. 질문을 비우면 최근 자료를 따른 줄과 어느 쪽인지 모르는 줄이 나온다. */
+const tidied = (e: boolean, answered: boolean) => ({
+  sources: e ? [{ name: "Memo", date: "March 2026" }, { name: "Chat export", date: "May–June 2026" }, { name: "Notice draft", date: "September 1, 2026" }] : [{ name: "메모장", date: "2026년 3월" }, { name: "카톡 내보내기", date: "2026년 5~6월" }, { name: "2학기 공지 초안", date: "2026년 9월 1일" }],
+  tasks: [
+    ...(e ? EN : KO).manual.map(m => ({ task: m.title, body: m.body, source: m.source, state: "합침", other: "" })),
+    e ? { task: "Dues amount", body: "35,000 won", source: "Memo, notice draft", state: answered ? "선배 답 반영" : "최근 자료 기준", other: answered ? "" : "30,000 won (March 2026 memo)" }
+      : { task: "회비 금액", body: "35,000원", source: "메모장, 2학기 공지 초안", state: answered ? "선배 답 반영" : "최근 자료 기준", other: answered ? "" : "30,000원 (2026년 3월 메모)" },
+    e ? { task: "Snack budget", body: "Two amounts, neither dated: 40,000 won and 50,000 won", source: "Memo", state: "확인 필요", other: "" }
+      : { task: "간식비 한도", body: "40,000원과 50,000원 두 가지가 적혀 있고 날짜가 없어요", source: "메모장", state: "확인 필요", other: "" },
+  ],
+  unsorted: [e ? "Don’t throw away the blue box" : "파란 상자 버리지 말 것"],
+  removed: [e ? "1 comment about a person" : "사람 평가 1건"],
+})
 /** 번역 부탁에는 원문에서 예시 자료의 글을 찾아 다른 언어의 같은 글로 바꿔 준다. 모르는 글은 그대로 둔다. */
 const words = new Map<string, string>([[KO.role, EN.role], [EN.role, KO.role], [KO.gaps[0]!, EN.gaps[0]!], [EN.gaps[0]!, KO.gaps[0]!]])
 const pair = (a: unknown, b: unknown): void => {
@@ -88,7 +101,7 @@ const json = async (prompt: string, o: { signal?: AbortSignal; onText?(t: { text
   }
   if (prompt.includes("빈틈을 찾아")) return e ? { role: EN.role, gaps: [{ q: "Dues are written as both 30,000 and 35,000 won. Which is right now?", why: "The March memo and the September notice disagree." }] }
     : { role: KO.role, gaps: [{ q: "회비가 30,000원과 35,000원으로 다르게 적혀 있어요. 지금은 얼마인가요?", why: "3월 메모와 9월 공지가 달라요." }] }
-  const answer = prompt.includes("퀘스트를 번역한다") ? translated(prompt) : e ? EN : KO
+  const answer = prompt.includes("업무별로 정리한다") ? tidied(e, !prompt.includes("<선배의_답>\n(없음)")) : prompt.includes("퀘스트를 번역한다") ? translated(prompt) : e ? EN : KO
   const text = JSON.stringify(answer)
   for (let i = 1; i <= 12; i++) {
     await wait(250)

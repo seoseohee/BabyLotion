@@ -31,7 +31,7 @@ Baby Lotion lets the next person **make the mistakes in a game first**. The ment
 
 <img src="docs/how-it-works.gif" width="880" alt="The mentor gives messy notes to Claude, which asks a few questions and writes a manual and quests. Baby Lotion in Notion gives the newcomer quests and hints and takes the answers. The mentor signs off the final quest, and lessons feed the next handover.">
 
-For example, Claude notices that *"dues are written as both 30,000 and 35,000"* and asks which one is right. If the newcomer misses a quest three times, the mentor is asked for a tip.
+For example, Claude notices that *"dues are written as both 30,000 and 35,000"* and asks which one is right. If you skip the question, it goes with the more recent note and marks it as unconfirmed. Either way, it first sorts scattered notes by task and shows you the result before writing any quests. If the newcomer misses a quest three times, the mentor is asked for a tip.
 
 ### Architecture
 

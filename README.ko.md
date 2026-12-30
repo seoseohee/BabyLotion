@@ -65,6 +65,7 @@ npm run dev
 ![자료가 Claude의 Baby Lotion 스킬로 들어가고, 스킬과 퀘스트 지도가 같은 노션 데이터베이스를 읽고 씁니다. 노하우 로그는 다음 인수인계의 자료가 됩니다.](docs/architecture.ko.png)
 
 - <img src="https://cdn.simpleicons.org/notion/000/fff" width="16" alt=""> **모든 기록은 노션에 있습니다.** Claude와 퀘스트 지도가 같은 DB를 읽고 쓰므로, 대화로 풀다가 지도에서 이어 풀 수 있습니다.
+- **흩어진 자료는 먼저 업무별로 정리합니다.** 자료끼리 다르면 선배에게 묻고, 답이 없으면 더 최근 자료를 따릅니다. 어느 쪽이 최근인지 모르면 `확인 필요`로 남기고 퀘스트로 내지 않습니다. 선배가 정리한 표를 확인한 뒤에 퀘스트를 씁니다.
 - **답이 하나인 문제는 코드가 채점합니다.** 글로 쓴 답은 Claude나 선배가 봅니다.
 - **블록에는 필요한 권한만 줍니다.** DB 세 개를 읽고, 고치는 것은 퀘스트 보드만, 노하우 로그에는 새 줄만 추가합니다.
 
@@ -96,7 +97,7 @@ npm run dev
 │  │  ├─ App.tsx, index.tsx, notion.tsx    노션 블록 전용
 │  │  └─ web/              웹 앱 전용
 │  │     ├─ main.tsx         사이드바, 화면 전환, 홈
-│  │     ├─ Create.tsx       자료 넣기 → 빈틈 질문 → 검토
+│  │     ├─ Create.tsx       자료 넣기 → 빈틈 질문 → 정리 확인 → 검토
 │  │     ├─ HandoverPage.tsx 인수인계 페이지, 초대, 매뉴얼, 노하우
 │  │     ├─ Board.tsx        보드와 표 보기
 │  │     ├─ ai.ts            Claude에게 보내는 지시문, 번역
@@ -117,6 +118,7 @@ npm run dev
 | 하고 싶은 것 | 볼 파일 |
 | --- | --- |
 | 퀘스트가 별로일 때, 채점이 후하거나 박할 때 | `src/web/ai.ts`(웹), `skill/baby-lotion/references/quest-design.md`(스킬) |
+| 자료를 묶는 방법, 어긋난 내용을 고르는 규칙 | `src/web/ai.ts`의 `organize`(웹), `skill/baby-lotion/SKILL.md` 3-2(스킬). 두 곳을 함께 고칩니다 |
 | XP, 레벨, 잠금 해제 규칙 | `src/rules.ts`와 `rules.test.ts` |
 | 화면 문구, 영어 표현 | 그 문구가 있는 파일의 `L("한국어", "English")` |
 | 색, 글꼴, 간격 | `src/style.css` |
