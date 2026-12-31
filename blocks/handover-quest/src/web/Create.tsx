@@ -219,10 +219,10 @@ function Fold({ open, children }: { open: boolean; children: React.ReactNode }) 
 }
 
 const KIND_ADD: Kind[] = ["상황 선택", "빈칸 채우기", "실전"]
-const blank = (kind: Kind): HQuest => ({ no: 0, kind, when: "", xp: 20, title: "", mission: "", choices: kind === "상황 선택" ? ["", "", ""] : [], answer: "", criteria: kind === "실전" ? [""] : [], hints: [], explain: "", source: L("선배가 직접 추가", "Added by the mentor") })
+export const blank = (kind: Kind): HQuest => ({ no: 0, kind, when: "", xp: 20, title: "", mission: "", choices: kind === "상황 선택" ? ["", "", ""] : [], answer: "", criteria: kind === "실전" ? [""] : [], hints: [], explain: "", source: L("선배가 직접 추가", "Added by the mentor") })
 
 /** 매뉴얼과 퀘스트를 노션 토글처럼 펼쳐 고친다. 이미 푼 사람이 있으면 개수와 순서는 바꾸지 않는다. */
-export function Editor({ pack, onChange, locked }: { pack: Pack; onChange(p: Pack): void; locked?: boolean }) {
+export function Editor({ pack, onChange, locked, blankManual }: { pack: Pack; onChange(p: Pack): void; locked?: boolean; /** 매뉴얼 항목의 제목도 고치고 새 항목도 더한다 */ blankManual?: boolean }) {
   const quests = (f: (q: HQuest[]) => HQuest[]) => onChange({ ...pack, quests: arrange(f(pack.quests)) })
   const put = (i: number, p: Partial<HQuest>) => quests(qs => qs.map((q, j) => (j === i ? { ...q, ...p } : q)))
   const area = (id: string, label: string, value: string, on: (v: string) => void, rows = 2) => (
@@ -261,11 +261,13 @@ export function Editor({ pack, onChange, locked }: { pack: Pack; onChange(p: Pac
       {!locked && pack.quests.length < 10 && <div className="adds"><span>{L("직접 추가", "Add your own")}</span>{KIND_ADD.map(k => <button type="button" className="btn quiet" key={k} onClick={() => quests(qs => [...qs, blank(k)])}><Ico n="plus" />{kindName(k)}</button>)}</div>}
       <h3 className="sec">{L(`매뉴얼 ${pack.manual.length}개 항목`, `Manual: ${count(pack.manual.length, "section")}`)}</h3>
       {pack.manual.map((m, i) => (
-        <details key={i}><summary><b>{m.title}</b></summary><div className="inside">
+        <details key={i}><summary><b>{m.title || L("새 항목", "New section")}</b></summary><div className="inside">
+          {blankManual && area(`mt${i}`, L("제목", "Title"), m.title, v => onChange({ ...pack, manual: pack.manual.map((x, j) => (j === i ? { ...x, title: v.replace(/\n/g, " ") } : x)) }), 1)}
           {area(`m${i}`, L("내용", "Content"), m.body, v => onChange({ ...pack, manual: pack.manual.map((x, j) => (j === i ? { ...x, body: v } : x)) }), 7)}
           {m.source && <p className="kv"><b>{L("근거", "Based on")}</b>{m.source}</p>}
         </div></details>
       ))}
+      {blankManual && pack.manual.length < 12 && <div className="adds"><button type="button" className="btn quiet" onClick={() => onChange({ ...pack, manual: [...pack.manual, { title: "", body: "", source: "" }] })}><Ico n="plus" />{L("매뉴얼 항목 추가", "Add a manual section")}</button></div>}
       {pack.gaps.length > 0 && <><h3 className="sec">{L("아직 모르는 것", "Still unknown")}</h3><ul className="ticks">{pack.gaps.map(g => <li key={g}><i />{g}</li>)}</ul></>}
     </div>
   )

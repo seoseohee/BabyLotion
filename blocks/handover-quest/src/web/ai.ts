@@ -59,11 +59,11 @@ ${material}
   return { role: typeof r?.role === "string" ? r.role.trim().slice(0, 60) : "", gaps }
 }
 
-export async function writePack(ai: Sample, a: { material: string; role: string; answers: { q: string; a: string }[]; today: string }, signal: AbortSignal, onTitles: (t: string[]) => void): Promise<Pack> {
+/** 매뉴얼과 퀘스트를 쓰게 하는 지시문. 웹사이트에서는 이 글을 복사해 아무 AI에나 붙여 넣는다. */
+export function packPrompt(a: { material: string; role: string; answers: { q: string; a: string }[]; today: string }): string {
   const known = a.answers.filter(x => x.a.trim()).map(x => `문: ${x.q}\n답: ${x.a.trim()}`).join("\n\n") || "(없음)"
   const open = a.answers.filter(x => !x.a.trim()).map(x => `- ${x.q}`).join("\n") || "(없음)"
-  const raw = await ai.json(
-    `당신은 인수인계를 퀘스트로 바꾸는 설계자다. ${RULE()}
+  return `당신은 인수인계를 퀘스트로 바꾸는 설계자다. ${RULE()}
 오늘은 ${a.today}. 역할: ${a.role || "자료에서 판단"}.
 
 후임자가 실전 전에 안전하게 틀려 보며 배우게 하는 것이 목적이다. 업무 매뉴얼과 퀘스트를 만든다.
@@ -104,7 +104,12 @@ ${open}
 </선배가_답하지_않은_질문>
 <자료>
 ${a.material}
-</자료>`,
+</자료>`
+}
+
+export async function writePack(ai: Sample, a: Parameters<typeof packPrompt>[0], signal: AbortSignal, onTitles: (t: string[]) => void): Promise<Pack> {
+  const raw = await ai.json(
+    packPrompt(a),
     {
       signal,
       onText: ({ text }: { text: string }) => onTitles([...text.matchAll(/"title"\s*:\s*"((?:[^"\\]|\\.)*)"/g)].map(m => (m[1] ?? "").replace(/\\"/g, '"').replace(/\\n/g, " "))),

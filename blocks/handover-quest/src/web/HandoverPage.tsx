@@ -190,6 +190,18 @@ function Invite({ h, fresh }: { h: Handover; fresh: boolean }) {
   )
 }
 
+/** 매뉴얼 본문. 웹사이트에서도 쓴다. */
+export const ManualText = ({ manual }: { manual: Handover["manual"] }) => (
+  <>
+    {manual.map((m, k) => (
+      <div key={k}><h2>{m.title}</h2>{m.body.split("\n").filter(l => l.trim()).map((l, i) => {
+        const n = l.match(/^\s*(\d+)[.)]\s+(.*)/), b = l.match(/^\s*[-•*]\s+(.*)/)
+        return n ? <p className="li" key={i}><span>{n[1]}.</span>{n[2]}</p> : b ? <p className="li" key={i}><span>•</span>{b[1]}</p> : <p key={i}>{l}</p>
+      })}{m.source && <small>{L("출처", "Source")}: {m.source}</small>}</div>
+    ))}
+  </>
+)
+
 function Manual({ h, data, senior }: { h: Handover; data: Data; senior: boolean }) {
   const [state, setState] = useState<{ busy: boolean; msg: string; url: string | null }>({ busy: false, msg: "", url: null })
   const mcp = data.env.mcp
@@ -200,12 +212,7 @@ function Manual({ h, data, senior }: { h: Handover; data: Data; senior: boolean 
   }
   return (
     <section className="manual">
-      {h.manual.map(m => (
-        <div key={m.title}><h2>{m.title}</h2>{m.body.split("\n").filter(l => l.trim()).map((l, i) => {
-          const n = l.match(/^\s*(\d+)[.)]\s+(.*)/), b = l.match(/^\s*[-•*]\s+(.*)/)
-          return n ? <p className="li" key={i}><span>{n[1]}.</span>{n[2]}</p> : b ? <p className="li" key={i}><span>•</span>{b[1]}</p> : <p key={i}>{l}</p>
-        })}{m.source && <small>{L("출처", "Source")}: {m.source}</small>}</div>
-      ))}
+      <ManualText manual={h.manual} />
       {h.gaps.length > 0 && <div><h2>{L("아직 모르는 것", "Still unknown")}</h2><ul className="ticks">{h.gaps.map(g => <li key={g}><i />{g}</li>)}</ul></div>}
       {senior && mcp && <div className="actions"><button type="button" className="btn" disabled={state.busy} onClick={copyToNotion}>{state.busy ? L("노션에 만드는 중", "Creating in Notion") : L("내 노션에 복사본 만들기", "Copy to my Notion")}</button>{state.url && <a href={state.url} target="_blank" rel="noreferrer">{L("노션에서 열기", "Open in Notion")}</a>}</div>}
       {state.msg && <p className="fine" role="status">{state.msg}</p>}

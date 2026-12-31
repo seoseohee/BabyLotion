@@ -13,5 +13,5 @@
     "isolatedModules": true,
     "jsx": "react-jsx"
   },
-  "include": ["src", "dev", "vite.config.ts", "vite.web.config.ts"]
+  "include": ["src", "dev", "vite.config.ts", "vite.web.config.ts", "vite.site.config.ts"]
 }

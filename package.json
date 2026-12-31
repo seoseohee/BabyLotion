@@ -5,12 +5,16 @@
   "type": "module",
   "scripts": {
     "dev": "cd blocks/handover-quest && vite --config vite.web.config.ts --open /web.html",
-    "check": "tsc --noEmit && tsc -p blocks/handover-quest/tsconfig.json --noEmit",
+    "check": "tsc --noEmit && tsc -p blocks/handover-quest/tsconfig.json --noEmit && tsc -p server/tsconfig.json",
     "test": "vitest run",
     "web": "cd blocks/handover-quest && vite build --config vite.web.config.ts",
     "preview": "npx @notionhq/custom-blocks-dev-shell",
     "skill": "node scripts/pack-skill.mjs",
-    "build": "tsc"
+    "build": "tsc",
+    "site:build": "vite build blocks/handover-quest --config blocks/handover-quest/vite.site.config.ts",
+    "site": "npm run site:build && node --env-file-if-exists=.env server/main.ts",
+    "site:demo": "npm run site:build && node server/demo.ts",
+    "site:start": "node --env-file-if-exists=.env server/main.ts"
   },
   "engines": {
     "node": ">=22.23.4",

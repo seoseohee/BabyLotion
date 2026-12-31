@@ -51,6 +51,14 @@ export function usePlay(store: Store, mine: Quest[]) {
   async function submit(input: string) {
     if (busy || !q) return
     setError(null)
+    if (store.submit) {
+      setBusy("save")
+      const r = await store.submit(q, input)
+      if (typeof r === "string") setError(r)
+      else { setPicked(q.id); setResult({ id: q.id, verdict: r.verdict }) }
+      setBusy("")
+      return
+    }
     let verdict = grade(q, key, input)
     if (verdict === "ask" && store.judge) {
       setBusy("judge")
@@ -77,7 +85,7 @@ export function usePlay(store: Store, mine: Quest[]) {
   const shown = q ? Math.min(key?.hints.length ?? 0, Math.max(hints[q.id] ?? 0, isOpen(q.status) ? q.tries : 0)) : 0
   const next = q && mine.find(x => isOpen(x.status) && x.id !== q.id)
   return {
-    q, key, res, current, showEnd, busy, error, submit, select,
+    q, key, res, current, showEnd, busy, error, submit, select, waiting: store.waiting,
     ask: store.ask ? ask : undefined,
     talk: q ? (talk[q.id] ?? []) : [],
     hintText: key?.hints.slice(0, shown) ?? [],
@@ -146,13 +154,13 @@ export function QuestPage({ play, store, asPage }: { play: Play; store: Store; a
   )
 }
 
-function line(q: Quest, res: Result | null, hasBotReply: boolean): [Mood, string] {
+function line(q: Quest, res: Result | null, hasBotReply: boolean, waiting?: string): [Mood, string] {
   switch (q.status) {
     case "통과": return ["happy", res ? L(`맞았어요! ${q.earned || q.xp} XP를 얻었어요.`, `Correct! You earned ${q.earned || q.xp} XP.`) : L("이미 통과한 퀘스트예요. 다시 읽어 봐도 좋아요.", "You’ve already passed this one. Feel free to read it again.")]
     case "잠김": return ["think", L("순서대로 풀면 여기까지 금방 와요.", "Take them in order and you’ll be here soon.")]
     case "선배 도움": return ["oops", L("여기는 선배가 도와줄 차례예요. 선배 화면에 올려 두었으니, 그동안 다음 퀘스트로 가도 돼요.", "It’s your mentor’s turn to help. I’ve passed this on to them, so go ahead with the next quest in the meantime.")]
-    case "승인 대기": return ["think", L("제출했어요. 선배가 확인하면 통과예요.", "Submitted. You pass once your mentor approves it.")]
-    case "제출함": return ["think", L("답을 저장했어요. 선배나 Claude가 채점하면 결과가 여기에 나타나요.", "Your answer is saved. The result shows up here once your mentor or Claude has checked it.")]
+    case "승인 대기": return ["think", waiting ?? L("제출했어요. 선배가 확인하면 통과예요.", "Submitted. You pass once your mentor approves it.")]
+    case "제출함": return ["think", waiting ?? L("답을 저장했어요. 채점이 끝나면 결과가 여기에 나타나요.", "Your answer is saved. The result shows up here once it’s been checked.")]
     case "다시 도전":
       if (q.note) return ["oops", L("선배가 메모를 남겼어요. 읽고 다시 해 봐요.", "Your mentor left a note. Read it and try again.")]
       if (q.tries >= MAX_TRIES && !q.seniors.length) return ["oops", L("여기가 어렵죠. 위의 해설을 읽고 다시 답해 보세요.", "This one is tough. Read the explanation above and answer again.")]
@@ -164,7 +172,7 @@ function line(q: Quest, res: Result | null, hasBotReply: boolean): [Mood, string
 /** 로션이가 노션 댓글처럼 말을 건다. */
 function Comments({ play, q }: { play: Play; q: Quest }) {
   const [v, setV] = useState("")
-  const [mood, text] = line(q, play.res, play.talk.some(t => t.who === "bot"))
+  const [mood, text] = line(q, play.res, play.talk.some(t => t.who === "bot"), play.waiting)
   const send = () => { if (v.trim() && !play.busy) { void play.ask?.(v.trim()); setV("") } }
   const Bot = ({ children, m = "idle" }: { children: React.ReactNode; m?: Mood }) => (
     <div className="comment"><span className="avatar"><Mascot mood={m} size={22} /></span><div><b>{L("로션이", "Lotion")}</b><p>{children}</p></div></div>

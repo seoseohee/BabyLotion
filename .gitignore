@@ -9,3 +9,6 @@ dist-web/
 *.skill
 __pycache__/
 .DS_Store
+dist-site/
+server/data/
+!.env.example
