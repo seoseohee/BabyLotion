@@ -4,7 +4,7 @@
 **선배는 무료 노션 계정, 후임자는 링크만 있으면 됩니다.** Claude나 유료 노션은 필요 없습니다. 화면은 한국어와 영어를 지원합니다.
 Notion AI Hackathon Seoul(2026-11-21) 1위 작품을 실제로 쓸 수 있게 다시 만드는 저장소입니다.
 
-[English](README.md) | 한국어 | [42초 영상 보기](docs/baby-lotion.mp4)
+[English](README.md) | 한국어 | [48초 영상 보기](docs/baby-lotion.mp4)
 
 | 선배가 자료를 넣으면 | 후임자가 퀘스트로 풀고 |
 | --- | --- |
@@ -75,9 +75,9 @@ npm run site:demo
 
 ## 작동 구조
 
-![선배가 어수선한 자료를 넣으면 Claude가 몇 가지를 묻고 매뉴얼과 퀘스트를 씁니다. 노션 속 Baby Lotion이 후임자에게 퀘스트와 힌트를 주고 답을 받습니다. 마지막 퀘스트는 선배가 승인합니다.](docs/how-it-works.ko.gif)
+![선배가 어수선한 자료와 프롬프트를 아무 AI에나 주면 매뉴얼과 퀘스트가 나옵니다. Baby Lotion이 후임자에게 퀘스트와 힌트를 주고, 답을 받아 선배의 노션에 남깁니다. 글로 쓴 답은 선배가 채점합니다.](docs/how-it-works.ko.gif)
 
-<sub>Claude 스킬 기준 그림입니다. 웹사이트에서는 Claude 자리에 아무 AI나 쓰거나, 직접 씁니다.</sub>
+<sub>AI가 없으면 같은 사이트에서 퀘스트를 직접 쓰면 됩니다.</sub>
 
 ```mermaid
 flowchart LR

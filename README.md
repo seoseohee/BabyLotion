@@ -11,11 +11,11 @@
 ![Use any AI](https://img.shields.io/badge/AI-any_or_none-EBE1F3?labelColor=5B3A7A)
 ![Korean and English](https://img.shields.io/badge/KOR-ENG-DCEBF9?labelColor=1D5185)
 
-**[Connect Notion](#connect-notion)** &nbsp;|&nbsp; **[Try it without an account](#try-it-in-a-minute)** &nbsp;|&nbsp; **[Watch the film (42 s)](docs/baby-lotion.mp4)** &nbsp;|&nbsp; **[한국어](README.ko.md)**
+**[Connect Notion](#connect-notion)** &nbsp;|&nbsp; **[Try it without an account](#try-it-in-a-minute)** &nbsp;|&nbsp; **[Watch the film (48 s)](docs/baby-lotion.mp4)** &nbsp;|&nbsp; **[한국어](README.ko.md)**
 
-<a href="docs/baby-lotion.mp4"><img src="docs/demo.gif" width="880" alt="A mentor picks a Notion page, Claude asks about a gap and writes five quests, the newcomer plays them inside a Notion page, and the mentor signs off"></a>
+<a href="docs/baby-lotion.mp4"><img src="docs/demo.gif" width="880" alt="A mentor pastes messy notes, copies a prompt into any AI, checks the five quests that come back and saves them to Notion. The newcomer opens a link and plays, and the mentor signs off"></a>
 
-<sub>The hackathon version with sample data, where Claude writes the quests. The website plays the same way, and you bring any AI or none.</sub>
+<sub>The real website with sample data and a stand-in Notion.</sub>
 
 </div>
 
@@ -31,9 +31,9 @@ Nobody needs a paid plan. **The mentor needs a free Notion account, and the newc
 
 ## How It Works
 
-<img src="docs/how-it-works.gif" width="880" alt="The mentor gives messy notes to Claude, which asks a few questions and writes a manual and quests. Baby Lotion in Notion gives the newcomer quests and hints and takes the answers. The mentor signs off the final quest, and lessons feed the next handover.">
+<img src="docs/how-it-works.gif" width="880" alt="The mentor gives messy notes and a prompt to any AI, which writes a manual and quests. Baby Lotion gives the newcomer quests and hints, takes the answers and saves to the mentor's Notion. The mentor grades written answers, and lessons feed the next handover.">
 
-<sub>Drawn for the Claude skill. On the website, any AI you like takes Claude's place, or you write the quests yourself.</sub>
+<sub>No AI? Write the quests yourself on the same site.</sub>
 
 1. **Make quests.** Paste your notes, copy the ready-made prompt into ChatGPT, Gemini, Claude or any other AI, and paste its answer back. Or fill in a blank form without AI.
 2. **Check and save.** The mentor reviews every question and answer, then saves them to their own Notion.
